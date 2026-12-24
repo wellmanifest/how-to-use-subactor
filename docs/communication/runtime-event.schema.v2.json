@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/subactor-communication/runtime-event.schema.v2.json",
+  "$id": "https://wellmanifest.com/schemas/subactor-communication/runtime-event.schema.v2.json",
   "title": "Subactor POA runtime event with exact resource authority",
   "type": "object",
   "additionalProperties": false,

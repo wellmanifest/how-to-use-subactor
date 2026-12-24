@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/subactor-usage/interface-profile.v1.json",
+  "$id": "https://wellmanifest.com/schemas/subactor-usage/interface-profile.v1.json",
   "title": "Subactor usage interface profile",
   "type": "object",
   "additionalProperties": false,
