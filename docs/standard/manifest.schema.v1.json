@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wellmanifest.dev/schemas/subactor-usage/manifest.v1.json",
+  "$id": "https://wellmanifest.com/schemas/subactor-usage/manifest.v1.json",
   "title": "Subactor usage standard manifest",
   "type": "object",
   "additionalProperties": false,
