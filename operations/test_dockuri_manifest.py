@@ -56,6 +56,46 @@ def _load_module_from_path(rel_path: str):
 
 
 class SubactorDockuriManifestTests(unittest.TestCase):
+    def _assert_closed_schema(self, schema: object, path: str) -> None:
+        self.assertIsInstance(schema, dict, f"{path}: schema must be an object")
+        assert isinstance(schema, dict)
+        if "anyOf" in schema:
+            branches = schema["anyOf"]
+            self.assertIsInstance(branches, list, f"{path}.anyOf must be a list")
+            self.assertTrue(branches, f"{path}.anyOf must be non-empty")
+            for idx, branch in enumerate(branches):
+                self._assert_closed_schema(branch, f"{path}.anyOf[{idx}]")
+            return
+        if "oneOf" in schema:
+            branches = schema["oneOf"]
+            self.assertIsInstance(branches, list, f"{path}.oneOf must be a list")
+            self.assertTrue(branches, f"{path}.oneOf must be non-empty")
+            for idx, branch in enumerate(branches):
+                self._assert_closed_schema(branch, f"{path}.oneOf[{idx}]")
+            return
+
+        stype = schema.get("type")
+        if stype == "object":
+            additional = schema.get("additionalProperties")
+            self.assertIsNot(additional, True, f"{path}: additionalProperties=true is open")
+            props = schema.get("properties")
+            if isinstance(props, dict) and props:
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{path}.properties.{key}")
+            else:
+                self.assertTrue(
+                    additional is False or (isinstance(additional, dict) and bool(additional)),
+                    f"{path}: object schema must declare closed properties or typed additionalProperties",
+                )
+            if isinstance(additional, dict):
+                self.assertTrue(additional, f"{path}: empty additionalProperties object is open")
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, f"{path}: array schema requires items object")
+            self._assert_closed_schema(items, f"{path}.items")
+        else:
+            self.assertIsNotNone(stype, f"{path}: schema must declare type or anyOf/oneOf")
+
     def test_manifest_is_closed_read_only_and_secret_free(self) -> None:
         raw_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertIsNone(SECRET_PATTERN.search(raw_text))
@@ -82,11 +122,13 @@ class SubactorDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
 
     def test_all_four_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         original_path = list(sys.path)
         try:
             manifest = _load_strict(MANIFEST_PATH)
+            ops_by_id = {op["id"]: op for op in manifest["operations"]}
             loaded_modules: dict[str, object] = {}
             resolved: dict[str, object] = {}
             for op in manifest["operations"]:
@@ -109,17 +151,23 @@ class SubactorDockuriManifestTests(unittest.TestCase):
             self.assertEqual(resolved["subactor_comm_self_test"](), 0)
 
             delegation_findings = resolved["subactor_validate_delegation"]({})
-            self.assertIsInstance(delegation_findings, list)
+            del_req = set(ops_by_id["subactor_validate_delegation"]["outputSchema"]["items"]["required"])
             self.assertGreater(len(delegation_findings), 0)
+            for finding in delegation_findings:
+                self.assertEqual(set(finding), del_req)
 
             mcp_findings = resolved["subactor_validate_mcp"]({})
-            self.assertIsInstance(mcp_findings, list)
+            mcp_req = set(ops_by_id["subactor_validate_mcp"]["outputSchema"]["items"]["required"])
             self.assertGreater(len(mcp_findings), 0)
+            for finding in mcp_findings:
+                self.assertEqual(set(finding), mcp_req)
 
             parsed = resolved["subactor_parse_repository_remote"](
                 "https://github.com/wellmanifest/llm.git"
             )
             self.assertEqual(parsed, ("github.com", "wellmanifest/llm"))
+            self.assertEqual(len(parsed), 2)
+            self.assertTrue(all(isinstance(part, str) for part in parsed))
         finally:
             sys.path[:] = original_path
 
