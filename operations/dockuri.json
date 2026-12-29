@@ -1,0 +1,87 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-how-to-use-subactor",
+  "repository": "https://github.com/wellmanifest/how-to-use-subactor",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "subactor_comm_self_test",
+      "name": "subactor_comm_self_test",
+      "uri": "proc://wellmanifest-how-to-use-subactor/communication/self-test/v1",
+      "desc": "Run the built-in read-only Subactor communication conformance self-test.",
+      "effects": ["read"],
+      "runtimeRef": "docs/communication/conformance.py:self_test",
+      "tags": ["subactor", "communication", "self-test"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "integer"
+      }
+    },
+    {
+      "id": "subactor_validate_delegation",
+      "name": "subactor_validate_delegation",
+      "uri": "proc://wellmanifest-how-to-use-subactor/communication/delegation/validate/v1",
+      "desc": "Validate a delegation envelope document against the Subactor communication contract.",
+      "effects": ["pure"],
+      "runtimeRef": "docs/communication/conformance.py:validate_delegation",
+      "tags": ["subactor", "delegation", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document"],
+        "properties": {
+          "document": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "subactor_validate_mcp",
+      "name": "subactor_validate_mcp",
+      "uri": "proc://wellmanifest-how-to-use-subactor/communication/mcp/validate/v1",
+      "desc": "Validate an MCP tool contract document against the Subactor communication contract.",
+      "effects": ["pure"],
+      "runtimeRef": "docs/communication/conformance.py:validate_mcp",
+      "tags": ["subactor", "mcp", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document"],
+        "properties": {
+          "document": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "subactor_parse_repository_remote",
+      "name": "subactor_parse_repository_remote",
+      "uri": "proc://wellmanifest-how-to-use-subactor/repository/parse-remote/v1",
+      "desc": "Parse a Git repository remote URL into normalized (host, repository) identity tuple.",
+      "effects": ["pure"],
+      "runtimeRef": "docs/standard/repository_identity.py:parse_repository_remote",
+      "tags": ["subactor", "repository", "identity"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["remote_url"],
+        "properties": {
+          "remote_url": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    }
+  ]
+}
