@@ -40,7 +40,17 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "path", "message"],
+          "properties": {
+            "code": {"type": "string"},
+            "path": {"type": "string"},
+            "message": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -60,7 +70,17 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "path", "message"],
+          "properties": {
+            "code": {"type": "string"},
+            "path": {"type": "string"},
+            "message": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -80,7 +100,10 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"type": "string"}
       }
     }
   ]
